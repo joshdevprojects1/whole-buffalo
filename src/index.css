@@ -124,9 +124,7 @@ button {
 
 .titlebar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.8rem var(--pad);
+  flex-direction: column;
   border-bottom: 1px solid var(--border);
   background: var(--bg-elevated);
   font-size: 0.8rem;
@@ -136,6 +134,17 @@ button {
   z-index: 10;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+}
+
+.titlebar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem var(--pad);
+}
+
+.titlebar-row-top {
+  border-bottom: 1px solid var(--border);
 }
 
 .titlebar-left {
@@ -167,6 +176,50 @@ button {
 
 .titlebar-right {
   font-variant-numeric: tabular-nums;
+}
+
+/* ──────────────────────────────────────── tabs ──── */
+
+.tabs {
+  display: flex;
+  gap: 0;
+  padding: 0 var(--pad);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.82rem;
+  color: var(--fg-dim);
+  border: none;
+  border-bottom: 2px solid transparent;
+  text-decoration: none;
+  transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
+  white-space: nowrap;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+.tab:hover {
+  color: var(--fg);
+  background: var(--bg-overlay);
+}
+
+.tab-active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.tab-active:hover {
+  color: var(--accent-bright);
+  background: transparent;
 }
 
 /* ──────────────────────────────────────── header ──── */
@@ -388,6 +441,98 @@ button {
   gap: 1rem;
 }
 
+/* ──────────────────────────────────────── weather ──── */
+
+.weather {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.weather-main {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.weather-glyph {
+  font-size: 1.3rem;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.weather-temp {
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--fg);
+  letter-spacing: -0.01em;
+}
+
+.weather-desc {
+  color: var(--fg);
+}
+
+.weather-sep {
+  color: var(--fg-muted);
+}
+
+.weather-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--fg-dim);
+  flex-wrap: wrap;
+}
+
+.weather-meta-row {
+  font-size: 0.8rem;
+}
+
+.weather-fallback {
+  color: var(--fg-muted);
+  font-size: 0.75rem;
+  font-style: italic;
+}
+
+.weather-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--fg-dim);
+}
+
+.weather-line {
+  color: var(--fg-dim);
+}
+
+.weather-dots {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.weather-dots span {
+  width: 4px;
+  height: 4px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: weather-pulse 1.2s ease-in-out infinite;
+}
+
+.weather-dots span:nth-child(2) { animation-delay: 0.15s; }
+.weather-dots span:nth-child(3) { animation-delay: 0.30s; }
+
+@keyframes weather-pulse {
+  0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+  40%           { opacity: 1;   transform: scale(1); }
+}
+
+.weather-error {
+  color: var(--fg-dim);
+}
+
 /* ──────────────────────────────────────── animations ──── */
 
 .fade-in {
@@ -455,5 +600,10 @@ button {
 
   .titlebar-right {
     display: none;
+  }
+
+  .tab {
+    padding: 0.5rem 0.7rem;
+    font-size: 0.78rem;
   }
 }
