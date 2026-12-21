@@ -33,31 +33,31 @@ export const INTENTIONS = [
 // status: 'active' | 'wip' | 'paused' | 'archived'
 export const PROJECTS = [
   {
-    name: 'project-one',
-    desc: 'A short description of what this project does and why it exists.',
-    status: 'active',
-    tags: ['rust', 'cli'],
-    href: '',
-  },
-  {
-    name: 'project-two',
-    desc: 'Another project — replace this with your own. One or two sentences works best.',
+    name: 'budgeting-app',
+    desc: 'A web app for tracking income and expenses by category, with a monthly limit for each expense category.',
     status: 'wip',
-    tags: ['typescript', 'web'],
+    tags: ['typescript', 'next.js'],
     href: '',
   },
   {
-    name: 'project-three',
-    desc: 'A third example. Tags and status badges are optional.',
-    status: 'active',
-    tags: ['python'],
+    name: 'bastion',
+    desc: 'A castle-building strategy game for 2 to 4 friends, played in the browser. Run an economy, raise walls and lay siege.',
+    status: 'wip',
+    tags: ['typescript', 'game'],
     href: '',
   },
   {
-    name: 'sketches',
-    desc: 'Smaller experiments and unfinished ideas. Some graduate to real projects.',
+    name: 'congress-bill-tracker',
+    desc: 'Tracks bills in the US Congress. Each bill is a text file, and every change to it is recorded with what changed and why.',
+    status: 'wip',
+    tags: ['typescript', 'astro'],
+    href: '',
+  },
+  {
+    name: 'larkstock',
+    desc: 'Inventory and checkout software for bookstores, covering stock, sales, buybacks, lending and special orders.',
     status: 'active',
-    tags: ['misc'],
+    tags: ['python', 'fastapi'],
     href: '',
   },
 ]
