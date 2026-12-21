@@ -37,7 +37,7 @@ export const PROJECTS = [
     desc: 'A web app for tracking income and expenses by category, with a monthly limit for each expense category.',
     status: 'wip',
     tags: ['typescript', 'next.js'],
-    href: '',
+    href: 'https://budgeting-app-theta-eight.vercel.app',
   },
   {
     name: 'bastion',
@@ -51,13 +51,13 @@ export const PROJECTS = [
     desc: 'Tracks bills in the US Congress. Each bill is a text file, and every change to it is recorded with what changed and why.',
     status: 'wip',
     tags: ['typescript', 'astro'],
-    href: '',
+    href: 'https://congress-bill-tracker-production.joshdevprojects1.workers.dev',
   },
   {
     name: 'larkstock',
     desc: 'Inventory and checkout software for bookstores, covering stock, sales, buybacks, lending and special orders.',
     status: 'active',
     tags: ['python', 'fastapi'],
-    href: '',
+    href: 'https://app.larkstock.com/app',
   },
 ]
