@@ -44,7 +44,7 @@ export const PROJECTS = [
     desc: 'A castle-building strategy game for 2 to 4 friends, played in the browser. Run an economy, raise walls and lay siege.',
     status: 'wip',
     tags: ['typescript', 'game'],
-    href: '',
+    href: 'https://bastionclient-production.up.railway.app/',
   },
   {
     name: 'congress-bill-tracker',
