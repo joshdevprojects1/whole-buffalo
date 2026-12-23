@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { SITE } from '../data'
 
 // WMO weather code → { label, glyph }
@@ -41,6 +41,12 @@ function describe(code) {
   return WEATHER[code] ?? { label: 'unknown', glyph: '?' }
 }
 
+// Two decimals is about 1 km: enough for weather, and it keeps the visitor's
+// exact position from ever leaving the browser.
+function roundCoord(n) {
+  return Number(n.toFixed(2))
+}
+
 // Geolocate with a timeout; resolve with coords or null on any failure.
 function getLocation(timeoutMs = 5000) {
   return new Promise((resolve) => {
@@ -48,7 +54,7 @@ function getLocation(timeoutMs = 5000) {
     let done = false
     const timer = setTimeout(() => { if (!done) { done = true; resolve(null) } }, timeoutMs)
     navigator.geolocation.getCurrentPosition(
-      (pos) => { if (!done) { done = true; clearTimeout(timer); resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }) } },
+      (pos) => { if (!done) { done = true; clearTimeout(timer); resolve({ latitude: roundCoord(pos.coords.latitude), longitude: roundCoord(pos.coords.longitude) }) } },
       () => { if (!done) { done = true; clearTimeout(timer); resolve(null) } },
       { enableHighAccuracy: false, timeout: timeoutMs, maximumAge: 60 * 60 * 1000 },
     )
@@ -80,41 +86,81 @@ async function fetchWeather(lat, lng) {
   return r.json()
 }
 
+async function loadWeather(coords, knownName) {
+  const [weather, name] = await Promise.all([
+    fetchWeather(coords.latitude, coords.longitude),
+    knownName ?? reverseGeocode(coords.latitude, coords.longitude),
+  ])
+  return {
+    data: weather.current,
+    location: name || `${coords.latitude.toFixed(2)}, ${coords.longitude.toFixed(2)}`,
+  }
+}
+
 export default function Weather() {
-  const [state, setState] = useState({ status: 'loading', data: null, location: null, usingFallback: false })
+  const [state, setState] = useState({ status: 'loading', data: null, location: null })
+  // 'idle' | 'locating' | 'done' | 'failed'
+  const [locate, setLocate] = useState('idle')
+  const mounted = useRef(false)
 
   useEffect(() => {
+    mounted.current = true
     let cancelled = false
 
-    ;(async () => {
-      const live = await getLocation()
-      const usingFallback = !live
-      const coords = live ?? SITE.fallbackLocation
-      try {
-        const [weather, name] = await Promise.all([
-          fetchWeather(coords.latitude, coords.longitude),
-          live ? reverseGeocode(coords.latitude, coords.longitude) : Promise.resolve(SITE.fallbackLocation.name),
-        ])
-        if (cancelled) return
-        setState({
-          status: 'ready',
-          data: weather.current,
-          location: name || `${coords.latitude.toFixed(2)}, ${coords.longitude.toFixed(2)}`,
-          usingFallback,
-        })
-      } catch {
-        if (cancelled) return
-        setState((s) => ({ ...s, status: 'error', usingFallback }))
-      }
-    })()
+    loadWeather(SITE.fallbackLocation, SITE.fallbackLocation.name)
+      .then((next) => {
+        // Don't overwrite local weather the visitor asked for in the meantime.
+        if (!cancelled) setState((s) => (s.status === 'ready' ? s : { status: 'ready', ...next }))
+      })
+      .catch(() => {
+        if (!cancelled) setState((s) => (s.status === 'ready' ? s : { ...s, status: 'error' }))
+      })
 
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+      mounted.current = false
+    }
   }, [])
 
+  // Only runs on a click, so the browser never asks for location on page load.
+  async function showLocalWeather() {
+    setLocate('locating')
+    try {
+      const coords = await getLocation()
+      if (!coords) throw new Error('location unavailable')
+      const next = await loadWeather(coords)
+      if (!mounted.current) return
+      setState({ status: 'ready', ...next })
+      setLocate('done')
+    } catch {
+      if (mounted.current) setLocate('failed')
+    }
+  }
+
+  return (
+    <div className="weather">
+      <Conditions state={state} />
+      {locate !== 'done' && (
+        <div className="weather-locate">
+          <button type="button" onClick={showLocalWeather} disabled={locate === 'locating'}>
+            {locate === 'locating' ? 'locating…' : 'use my location'}
+          </button>
+          <span role="status">
+            {locate === 'failed'
+              ? "couldn't get weather for your location."
+              : 'sends your approximate location (about 1 km) to open-meteo and bigdatacloud.'}
+          </span>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Conditions({ state }) {
   if (state.status === 'loading') {
     return (
-      <div className="weather weather-loading">
-        <span className="weather-line">fetching local weather</span>
+      <div className="weather-loading">
+        <span className="weather-line">fetching weather</span>
         <span className="weather-dots"><span/><span/><span/></span>
       </div>
     )
@@ -122,7 +168,7 @@ export default function Weather() {
 
   if (state.status === 'error') {
     return (
-      <div className="weather weather-error">
+      <div className="weather-error">
         <span className="weather-line">unable to fetch weather.</span>
       </div>
     )
@@ -137,7 +183,7 @@ export default function Weather() {
   const humidity = Math.round(d.relative_humidity_2m)
 
   return (
-    <div className="weather">
+    <>
       <div className="weather-main">
         <span className="weather-glyph" aria-hidden="true">{desc.glyph}</span>
         <span className="weather-temp">{temp}°F</span>
@@ -146,7 +192,6 @@ export default function Weather() {
       </div>
       <div className="weather-meta">
         <span>{state.location}</span>
-        {state.usingFallback && <span className="weather-fallback">(fallback)</span>}
       </div>
       <div className="weather-meta weather-meta-row">
         <span>wind {wind}mph {dir}</span>
@@ -155,6 +200,6 @@ export default function Weather() {
         <span className="weather-sep">·</span>
         <span>feels {feels}°</span>
       </div>
-    </div>
+    </>
   )
 }

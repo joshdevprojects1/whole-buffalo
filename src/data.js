@@ -12,7 +12,7 @@ export const SITE = {
     github: '',     // e.g. 'https://github.com/yourname'
     other: '',      // e.g. 'https://yourblog.com'
   },
-  // Used as a fallback when the user denies geolocation.
+  // Weather shown until a visitor chooses to use their own location.
   fallbackLocation: {
     name: 'New York, NY',
     latitude: 40.7128,
