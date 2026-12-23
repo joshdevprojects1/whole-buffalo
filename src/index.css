@@ -491,10 +491,33 @@ button {
   font-size: 0.8rem;
 }
 
-.weather-fallback {
-  color: var(--fg-muted);
+.weather-locate {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-top: 0.3rem;
   font-size: 0.75rem;
-  font-style: italic;
+  color: var(--fg-dim);
+}
+
+.weather-locate button {
+  padding: 0.2rem 0.6rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-bright);
+  border-radius: 3px;
+  color: var(--accent-bright);
+  font: inherit;
+  cursor: pointer;
+}
+
+.weather-locate button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.weather-locate button:disabled {
+  color: var(--fg-dim);
+  cursor: default;
 }
 
 .weather-loading {
